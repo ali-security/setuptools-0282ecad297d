@@ -148,7 +148,16 @@ def test_editable_with_pyproject(tmp_path, venv, files, editable_opts):
 
     (project / "src/mypkg/data.txt").write_text("foobar", encoding="utf-8")
     (project / "src/mypkg/mod.py").write_text("x = 42", encoding="utf-8")
+    # Seal: bump the mtime so a .pyc written in the same second is not reused.
+    _bump_mtime(project / "src/mypkg/mod.py")
     assert venv.run(cmd).strip() == "3.14159.post0 foobar 42"
+
+
+def _bump_mtime(path):
+    # Seal: the source-file mtime is the .pyc staleness check; on a fast runner
+    # the rewrite lands in the same second as the first import.
+    st = os.stat(path)
+    os.utime(path, (st.st_atime + 2, st.st_mtime + 2))
 
 
 def test_editable_with_flat_layout(tmp_path, venv, editable_opts):
@@ -938,6 +947,9 @@ class TestOverallBehaviour:
         mod1.write_text("var = 17", encoding="utf-8")
         mod2.write_text("var = 781", encoding="utf-8")
         resource_file.write_text("resource 374", encoding="utf-8")
+        # Seal: bump the mtimes so .pyc files written in the same second are not reused.
+        _bump_mtime(mod1)
+        _bump_mtime(mod2)
 
         out = venv.run(["python", "-c", dedent(cmd_get_vars)])
         assert "42 13" not in out

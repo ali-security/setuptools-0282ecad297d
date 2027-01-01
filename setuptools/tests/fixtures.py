@@ -55,6 +55,11 @@ def sample_project(tmp_path):
     cmd = ['git', 'clone', 'https://github.com/pypa/sampleproject']
     try:
         subprocess.check_call(cmd, cwd=str(tmp_path))
+        # Seal: pin to the sampleproject revision current at setuptools 71.1.0;
+        # newer revisions need packaging features this setuptools lacks.
+        subprocess.check_call(
+            ['git', 'checkout', '-q', '3fb1461c'], cwd=str(tmp_path / 'sampleproject')
+        )
     except Exception:
         pytest.skip("Unable to clone sampleproject")
     return tmp_path / 'sampleproject'

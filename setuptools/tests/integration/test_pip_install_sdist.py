@@ -44,9 +44,11 @@ pytestmark = pytest.mark.integration
 # that `build-essential`, `gfortran` and `libopenblas-dev` are installed,
 # due to their relevance to the numerical/scientific programming ecosystem)
 EXAMPLES = [
-    ("pip", LATEST),  # just in case...
-    ("pytest", LATEST),  # uses setuptools_scm
-    ("mypy", LATEST),  # custom build_py + ext_modules
+    # Seal: pip/pytest/mypy pinned to their releases current at setuptools 71.1.0
+    # (2024-07-21); their newest sdists need build features this version lacks.
+    ("pip", "24.1.2"),  # just in case...
+    ("pytest", "8.3.1"),  # uses setuptools_scm
+    ("mypy", "1.11.0"),  # custom build_py + ext_modules
     # --- Popular packages: https://hugovk.github.io/top-pypi-packages/ ---
     ("botocore", LATEST),
     ("kiwisolver", LATEST),  # build_ext
